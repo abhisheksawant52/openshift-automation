@@ -1,0 +1,18 @@
+# OpenShift Route exposing the sample-app Service externally over TLS.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: sample-app
+  namespace: sample-app
+  labels:
+    app: sample-app
+spec:
+  to:
+    kind: Service
+    name: sample-app
+    weight: 100
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect

@@ -1,0 +1,92 @@
+# OpenShift Template that parameterizes a full sample-app deployment
+# (DeploymentConfig + Service + Route). Render and apply it with:
+#
+#   ocauto deploy --template manifests/template.yaml \
+#     --param APP_NAME=sample-app --param IMAGE=quay.io/abhisheksawant52/sample-app:latest \
+#     --namespace sample-app
+#
+# or, using the oc CLI directly:
+#
+#   oc process -f manifests/template.yaml -p APP_NAME=sample-app | oc apply -f -
+apiVersion: template.openshift.io/v1
+kind: Template
+metadata:
+  name: sample-app
+  annotations:
+    description: Deploys the sample-app demo workload with a Route and Service.
+    tags: sample-app,openshift-automation
+parameters:
+  - name: APP_NAME
+    description: Name applied to all generated objects.
+    value: sample-app
+    required: true
+  - name: NAMESPACE
+    description: Target project/namespace.
+    value: sample-app
+    required: true
+  - name: IMAGE
+    description: Container image to deploy.
+    value: quay.io/abhisheksawant52/sample-app:latest
+    required: true
+  - name: REPLICAS
+    description: Number of pod replicas.
+    value: "2"
+  - name: ROUTE_HOST
+    description: Optional external hostname for the Route (leave blank for a default).
+    value: ""
+objects:
+  - apiVersion: apps.openshift.io/v1
+    kind: DeploymentConfig
+    metadata:
+      name: "${APP_NAME}"
+      namespace: "${NAMESPACE}"
+      labels:
+        app: "${APP_NAME}"
+    spec:
+      replicas: "${REPLICAS}"
+      selector:
+        app: "${APP_NAME}"
+      template:
+        metadata:
+          labels:
+            app: "${APP_NAME}"
+        spec:
+          containers:
+            - name: "${APP_NAME}"
+              image: "${IMAGE}"
+              ports:
+                - name: http
+                  containerPort: 8080
+      triggers:
+        - type: ConfigChange
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: "${APP_NAME}"
+      namespace: "${NAMESPACE}"
+      labels:
+        app: "${APP_NAME}"
+    spec:
+      selector:
+        app: "${APP_NAME}"
+      ports:
+        - name: http
+          port: 8080
+          targetPort: http
+  - apiVersion: route.openshift.io/v1
+    kind: Route
+    metadata:
+      name: "${APP_NAME}"
+      namespace: "${NAMESPACE}"
+      labels:
+        app: "${APP_NAME}"
+    spec:
+      host: "${ROUTE_HOST}"
+      to:
+        kind: Service
+        name: "${APP_NAME}"
+      port:
+        targetPort: http
+      tls:
+        termination: edge
+        insecureEdgeTerminationPolicy: Redirect

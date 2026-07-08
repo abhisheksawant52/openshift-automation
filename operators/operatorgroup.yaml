@@ -1,0 +1,11 @@
+# OperatorGroup scoping OLM to install the operator into all namespaces
+# managed by openshift-operators (the standard OpenShift cluster-wide
+# operator namespace). Matches what
+# `ocauto operator install openshift-pipelines-operator-rh --namespace openshift-operators`
+# renders and applies.
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: openshift-operators
+  namespace: openshift-operators
+spec: {}

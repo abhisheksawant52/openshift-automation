@@ -1,0 +1,11 @@
+# Requests a new OpenShift project (namespace) named "sample-app".
+# Equivalent to running: oc new-project sample-app
+apiVersion: project.openshift.io/v1
+kind: ProjectRequest
+metadata:
+  name: sample-app
+displayName: Sample Application
+description: >-
+  Demo project managed by openshift-automation (ocauto). Hosts the
+  sample-app Deployment, Service, and Route used in the getting-started
+  walkthrough.

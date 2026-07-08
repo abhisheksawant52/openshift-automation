@@ -1,0 +1,7 @@
+# Namespace hosting the OpenShift Pipelines (Tekton) operator install.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openshift-operators
+  labels:
+    openshift.io/cluster-monitoring: "true"
